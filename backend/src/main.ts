@@ -13,9 +13,16 @@ const dbUrl = process.env.DATABASE_URL || 'postgres://postgres:password@localhos
   imports: [
     MikroOrmModule.forRoot({
       entities: [Test],
-      clientUrl: dbUrl,
+      clientUrl: process.env.DATABASE_URL,
       driver: PostgreSqlDriver,
       allowGlobalContext: true,
+      driverOptions: {
+        connection: {
+          ssl: {
+            rejectUnauthorized: false,
+          },
+        },
+      },
     }),
   ],
   controllers: [TestController],
@@ -28,8 +35,9 @@ class AppModule implements OnApplicationBootstrap {
 
   async onApplicationBootstrap() {
     const generator = this.orm.getSchemaGenerator();
-    await generator.updateSchema();
-
+  
+    await generator.updateSchema(); 
+  
     const count = await this.em.count(Test);
     if (count === 0) {
       const row = this.em.create(Test, { name: 'hello world' });
